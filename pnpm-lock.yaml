@@ -42,7 +42,7 @@ overrides:
   yaml: 1.10.3
   yauzl: 3.2.1
   esbuild: 0.25.0
-  ws: 8.21.1
+  ws: 8.23.0
   happy-dom: 21.0.4
   zod: ^4.6.6
   glob@>=9 <14.0.2: 14.0.2
@@ -122,7 +122,7 @@ importers:
         version: 4.5.0
       openai:
         specifier: ^5.20.1
-        version: 5.20.1(ws@8.21.1)(zod@4.6.7)
+        version: 5.20.1(ws@8.23.0)(zod@4.6.7)
       react-mentions:
         specifier: ^4.4.10
         version: 4.4.10(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -4560,7 +4560,7 @@ packages:
     resolution: {integrity: sha512-UndCB0R5V3iB9I98NyF69zNP6YfwU4+Fjk0eW4HhooTm+Awlpm/MGjJTwJsyNV/qkH1NJi0GG+9odwukGTqExQ==}
     hasBin: true
     peerDependencies:
-      ws: 8.21.1
+      ws: 8.23.0
       zod: ^4.6.6
     peerDependenciesMeta:
       ws:
@@ -5757,8 +5757,8 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.21.1:
-    resolution: {integrity: sha512-+0NTnW77fFN/DjQi6k/Sq/Yvk4Sgajw7urW8V+asjXnRgDs9gyGkdb7EzgfhA4goXsRIZKE28fzIXBHEzhuiWw==}
+  ws@8.23.0:
+    resolution: {integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -6441,7 +6441,7 @@ snapshots:
       google-auth-library: 10.5.0
       p-retry: 4.6.2
       protobufjs: 7.6.5
-      ws: 8.21.1
+      ws: 8.23.0
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -6891,7 +6891,7 @@ snapshots:
   '@libsql/isomorphic-ws@0.1.5':
     dependencies:
       '@types/ws': 8.18.1
-      ws: 8.21.1
+      ws: 8.23.0
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -9814,7 +9814,7 @@ snapshots:
       buffer-image-size: 0.6.4
       entities: 7.0.1
       whatwg-mimetype: 3.0.0
-      ws: 8.21.1
+      ws: 8.23.0
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -10782,9 +10782,9 @@ snapshots:
       is-inside-container: 1.0.0
       wsl-utils: 0.1.0
 
-  openai@5.20.1(ws@8.21.1)(zod@4.6.7):
+  openai@5.20.1(ws@8.23.0)(zod@4.6.7):
     optionalDependencies:
-      ws: 8.21.1
+      ws: 8.23.0
       zod: 4.6.7
 
   optionator@0.9.4:
@@ -10938,7 +10938,7 @@ snapshots:
       tsx: 4.22.4
       undici: 7.30.1
       uuid: 11.1.1
-      ws: 8.21.1
+      ws: 8.23.0
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -12129,7 +12129,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.21.1: {}
+  ws@8.23.0: {}
 
   wsl-utils@0.1.0:
     dependencies:
