@@ -78,6 +78,8 @@ export interface AnthropicProviderConfig {
   authToken?: string
   baseURL?: string
   headers?: ProviderHeaders
+  /** Discover models on the server. Defaults to true for the official endpoint, false for gateways. */
+  modelDiscovery?: boolean
 }
 
 export interface ElevenLabsProviderConfig {
@@ -100,6 +102,8 @@ export interface OpenAIProviderConfig {
   apiKey?: string
   baseURL?: string
   headers?: ProviderHeaders
+  /** Discover models on the server. Defaults to true for the official endpoint, false for gateways. */
+  modelDiscovery?: boolean
   organization?: string
   orgId?: string
   project?: string
