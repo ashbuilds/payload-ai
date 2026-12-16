@@ -226,7 +226,7 @@
     "postcss": "8.5.28",
     "picomatch@4.0.3": "4.0.4",
     "playwright": "1.55.1",
-    "cross-spawn": "7.0.6",
+    "cross-spawn": "7.1.1",
     "drizzle-orm": "0.45.2",
     "immutable": "5.1.9",
     "jws": "4.0.1",
