@@ -74,12 +74,12 @@ export type ReferenceImageResolver = (args: {
 type ProviderHeaders = Record<string, string>
 
 export interface AnthropicProviderConfig {
-  /** Discover models on the server. Defaults to true for the official endpoint, false for gateways. */
-  modelDiscovery?: boolean
   apiKey?: string
   authToken?: string
   baseURL?: string
   headers?: ProviderHeaders
+  /** Discover models on the server. Defaults to true for the official endpoint, false for gateways. */
+  modelDiscovery?: boolean
 }
 
 export interface ElevenLabsProviderConfig {
@@ -99,11 +99,11 @@ export interface MiniMaxProviderConfig {
 }
 
 export interface OpenAIProviderConfig {
-  /** Discover models on the server. Defaults to true for the official endpoint, false for gateways. */
-  modelDiscovery?: boolean
   apiKey?: string
   baseURL?: string
   headers?: ProviderHeaders
+  /** Discover models on the server. Defaults to true for the official endpoint, false for gateways. */
+  modelDiscovery?: boolean
   organization?: string
   orgId?: string
   project?: string
