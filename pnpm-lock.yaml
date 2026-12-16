@@ -33,7 +33,7 @@ overrides:
   rollup: 4.60.1
   sharp: 0.35.5
   follow-redirects: 1.16.2
-  mongoose: 8.24.7
+  mongoose: 8.24.10
   undici: 7.30.1
   vite: 7.3.7
   js-yaml: 4.3.2
@@ -4382,14 +4382,14 @@ packages:
     resolution: {integrity: sha512-8chOqpVE3bcoWT2pIgcJeIZlXaOfQCavZgQZF4qytUtjRBqsNMyzUoR16qdw9XL2kC478N8iA8z0AA+NSS0d1A==}
     engines: {node: '>=16.20.1'}
     peerDependencies:
-      mongoose: 8.24.7
+      mongoose: 8.24.10
 
   mongoose-paginate-v2@1.9.4:
     resolution: {integrity: sha512-0LOsVEQmjrbJKVDi/IvFEhIezmuRjUE4loGgslv57j9nK/NMC+mbKT0QnaPSPpib4lByKVBcy3VbDa1TvlHZjA==}
     engines: {node: '>=4.0.0'}
 
-  mongoose@8.24.7:
-    resolution: {integrity: sha512-+hrEOLpLGPgOt7S/UrcBAKZ4gvB6+5qf16jspWH5xQ8WtQu9lRTzcqy04ZNQrlIox4Pl6Nh2RzlNDPSOFw9rng==}
+  mongoose@8.24.10:
+    resolution: {integrity: sha512-mvIBeudAZjSXteYMl66KA/2SJoTPAYqkkFLiZK5mzrquNDbDwmtvnK9azSRXKz0TWcCcc5ATG6WiOU0qsp2xNw==}
     engines: {node: '>=16.20.1'}
 
   mpath@0.8.4:
@@ -7135,8 +7135,8 @@ snapshots:
 
   '@payloadcms/db-mongodb@3.90.2(payload@3.90.2(graphql@16.9.0)(typescript@5.7.3))':
     dependencies:
-      mongoose: 8.24.7
-      mongoose-paginate-v2: 1.9.4(mongoose@8.24.7)
+      mongoose: 8.24.10
+      mongoose-paginate-v2: 1.9.4(mongoose@8.24.10)
       payload: 3.90.2(graphql@16.9.0)(typescript@5.7.3)
       prompts: 2.4.2
       uuid: 11.1.1
@@ -10592,18 +10592,18 @@ snapshots:
       bson: 6.10.4
       mongodb-connection-string-url: 3.0.2
 
-  mongoose-lean-virtuals@1.1.1(mongoose@8.24.7):
+  mongoose-lean-virtuals@1.1.1(mongoose@8.24.10):
     dependencies:
-      mongoose: 8.24.7
+      mongoose: 8.24.10
       mpath: 0.8.4
 
-  mongoose-paginate-v2@1.9.4(mongoose@8.24.7):
+  mongoose-paginate-v2@1.9.4(mongoose@8.24.10):
     dependencies:
-      mongoose-lean-virtuals: 1.1.1(mongoose@8.24.7)
+      mongoose-lean-virtuals: 1.1.1(mongoose@8.24.10)
     transitivePeerDependencies:
       - mongoose
 
-  mongoose@8.24.7:
+  mongoose@8.24.10:
     dependencies:
       bson: 6.10.4
       kareem: 2.6.3
