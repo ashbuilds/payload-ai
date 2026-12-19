@@ -8,6 +8,7 @@ export type {
   GenerationConfig,
   GenerationModel,
   GoogleProviderConfig,
+  ImagineArtProviderConfig,
   MiniMaxProviderConfig,
   OpenAIProviderConfig,
   PluginConfig,

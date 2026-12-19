@@ -92,6 +92,12 @@ export interface GoogleProviderConfig {
   headers?: ProviderHeaders
 }
 
+export interface ImagineArtProviderConfig {
+  apiKey?: string
+  baseURL?: string
+  headers?: ProviderHeaders
+}
+
 export interface MiniMaxProviderConfig {
   apiKey?: string
   baseURL?: string
@@ -113,6 +119,7 @@ export interface PluginConfigProviders {
   anthropic?: AnthropicProviderConfig
   elevenLabs?: ElevenLabsProviderConfig
   google?: GoogleProviderConfig
+  imagineArt?: ImagineArtProviderConfig
   minimax?: MiniMaxProviderConfig
   openai?: OpenAIProviderConfig
 }
