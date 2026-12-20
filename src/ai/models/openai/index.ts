@@ -12,7 +12,13 @@ import { generateImage } from './generateImage.js'
 import { generateVoice } from './generateVoice.js'
 import { DEFAULT_GPT_IMAGE_MODEL } from './imageModel.js'
 import { createOpenAIProvider } from './openai.js'
-import { getOpenAITextModelOptions, isOpenAIEndpoint, resolveOpenAITextModel } from './textModel.js'
+import {
+  getDefaultOpenAITextModel,
+  getOpenAITextModelOptions,
+  getOpenAITextModelParameters,
+  isOpenAIEndpoint,
+  resolveOpenAITextModel,
+} from './textModel.js'
 
 const MODEL_KEY = 'Oai'
 
@@ -21,6 +27,7 @@ export const createOpenAIConfig = (
   providerConfig: OpenAIResolvedProviderConfig = resolveProviderConfig().openai,
 ): GenerationConfig => {
   const openai = createOpenAIProvider(providerConfig)
+  const nativeEndpoint = isOpenAIEndpoint(providerConfig.baseURL)
 
   return {
     models: [
@@ -40,22 +47,22 @@ export const createOpenAIConfig = (
             temperature?: number
           },
         ) => {
+          const model = resolveOpenAITextModel(options.model, providerConfig.baseURL)
           return generateObject(
             prompt,
             {
               ...options,
-              omitTemperature:
-                isOpenAIEndpoint(providerConfig.baseURL) &&
-                !['gpt-4.1', 'gpt-4o', 'gpt-4o-mini'].includes(options.model),
+              omitTemperature: nativeEndpoint,
               providerOptions: {
                 openai: {
+                  ...getOpenAITextModelParameters(model, providerConfig.baseURL),
                   strictJsonSchema: true,
                   structuredOutputs: true,
                 },
               },
               system: options.system || defaultSystemPrompt,
             },
-            openai(resolveOpenAITextModel(options.model, providerConfig.baseURL)),
+            openai(model),
           )
         },
         output: 'text',
@@ -82,7 +89,7 @@ export const createOpenAIConfig = (
                   },
                 },
               },
-              defaultValue: 'gpt-4o-mini',
+              defaultValue: getDefaultOpenAITextModel(providerConfig.baseURL),
               label: 'Model',
             },
             {
@@ -96,12 +103,7 @@ export const createOpenAIConfig = (
                 {
                   name: 'temperature',
                   type: 'number',
-                  admin: isOpenAIEndpoint(providerConfig.baseURL)
-                    ? {
-                        condition: (_data, siblingData) =>
-                          ['gpt-4.1', 'gpt-4o', 'gpt-4o-mini'].includes(siblingData.model),
-                      }
-                    : {},
+                  admin: { hidden: nativeEndpoint },
                   defaultValue: 0.7,
                   max: 1,
                   min: 0,
@@ -356,22 +358,22 @@ export const createOpenAIConfig = (
         name: 'OpenAI GPT',
         fields: ['richText'],
         handler: (text: string, options) => {
+          const model = resolveOpenAITextModel(options.model, providerConfig.baseURL)
           return generateObject(
             text,
             {
               ...options,
-              omitTemperature:
-                isOpenAIEndpoint(providerConfig.baseURL) &&
-                !['gpt-4.1', 'gpt-4o', 'gpt-4o-mini'].includes(options.model),
+              omitTemperature: nativeEndpoint,
               providerOptions: {
                 openai: {
+                  ...getOpenAITextModelParameters(model, providerConfig.baseURL),
                   strictJsonSchema: true,
                   structuredOutputs: true,
                 },
               },
               system: options.system || defaultSystemPrompt,
             },
-            openai(resolveOpenAITextModel(options.model, providerConfig.baseURL)),
+            openai(model),
           )
         },
         output: 'text',
@@ -398,7 +400,7 @@ export const createOpenAIConfig = (
                   },
                 },
               },
-              defaultValue: 'gpt-4o',
+              defaultValue: getDefaultOpenAITextModel(providerConfig.baseURL, 'gpt-4o'),
               label: 'Model',
             },
             {
@@ -412,12 +414,7 @@ export const createOpenAIConfig = (
                 {
                   name: 'temperature',
                   type: 'number',
-                  admin: isOpenAIEndpoint(providerConfig.baseURL)
-                    ? {
-                        condition: (_data, siblingData) =>
-                          ['gpt-4.1', 'gpt-4o', 'gpt-4o-mini'].includes(siblingData.model),
-                      }
-                    : {},
+                  admin: { hidden: nativeEndpoint },
                   defaultValue: 0.7,
                   max: 1,
                   min: 0,

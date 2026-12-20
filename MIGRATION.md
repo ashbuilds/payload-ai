@@ -38,12 +38,15 @@ the replacement is applied when generating, immediately after upgrading.
 Select the replacement explicitly to update a saved instruction. Unknown model
 IDs and custom OpenAI-compatible endpoints pass through unchanged.
 
-Text and rich-text defaults remain GPT-4o mini and GPT-4o respectively. Review
-replacement model access, pricing, output quality, and reasoning/token behavior
-before deploying. The AI SDK omits temperature for the replacement reasoning
-models at their default reasoning effort. The GPT-4 series has a separate January 14, 2027 retirement;
-plan an explicit review of those defaults before that date. This update does
-not migrate image or speech models.
+GPT-6 Luna is now the official OpenAI default for text, rich-text and automatic
+prompt seeding. GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini, including the
+snapshots listed for the January 14, 2027 shutdown, resolve to GPT-6 Luna on
+the official API. Saved instruction IDs remain intact. GPT-6 Luna uses
+reasoning effort `none` to preserve the fast generation workflow, and the
+native OpenAI handlers omit the temperature parameter. Custom gateways retain
+their previous defaults, model IDs and sampling behavior.
+Review replacement model access, pricing and output quality before deploying.
+This update does not migrate image or speech models.
 
 # OpenAI GPT Image model update
 
@@ -132,9 +135,9 @@ This reduces manual model-list maintenance, but does **not** automatically suppo
 
 - OpenAI's Models API lists IDs, not endpoint compatibility or accepted parameters. The picker filters obvious non-text models but labels the remainder as candidates; an unrecognized or incompatible model can still be rejected by the generation API.
 - Anthropic metadata explicitly identifies structured-output support and output-token limits when available. Unsupported models are omitted from discovery. Requested output tokens are capped at the reported limit for an exact selected model after legacy-ID resolution, never increased. If metadata is unavailable, the existing token setting is preserved.
-- Sampling support is not exposed as a reliable per-model schema. Native Anthropic temperature is conservatively hidden/omitted; native OpenAI temperature remains enabled only for the bundled GPT-4o, GPT-4o-mini and GPT-4.1 choices. Unknown/reasoning models omit it rather than receiving a forced default. Custom gateways retain prior sampling behavior.
+- Sampling support is not exposed as a reliable per-model schema. Native Anthropic temperature is conservatively hidden/omitted; native OpenAI temperature is hidden and omitted, including when a saved GPT-4o or GPT-4.1 selection resolves to GPT-6 Luna. Custom gateways retain prior sampling behavior.
 - Discovery uses Anthropic's newer metadata API version on the official endpoint; generation keeps the SDK's existing API version. Thinking, effort, tools, image and speech controls are not inferred or automatically enabled.
 
-Custom Anthropic gateway prompt seeding retains the prior `claude-3-5-sonnet-latest` ID; direct Anthropic seeding uses the updated default. An explicit `generateText` override remains authoritative.
+Custom OpenAI gateway prompt seeding retains `gpt-4o-mini`. Custom Anthropic gateway prompt seeding retains the prior `claude-3-5-sonnet-latest` ID; direct Anthropic seeding uses the updated default. An explicit `generateText` override remains authoritative.
 
 References: [OpenAI Models API](https://platform.openai.com/docs/api-reference/models/list), [Anthropic Models API](https://platform.claude.com/docs/en/api/models/list).

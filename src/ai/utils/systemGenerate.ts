@@ -3,9 +3,13 @@ import { generateText } from 'ai'
 
 import type { PluginConfigProviders } from '../../types.js'
 
-import { PLUGIN_DEFAULT_ANTHROPIC_MODEL, PLUGIN_DEFAULT_OPENAI_MODEL } from '../../defaults.js'
+import { PLUGIN_DEFAULT_ANTHROPIC_MODEL } from '../../defaults.js'
 import { isAnthropicEndpoint } from '../models/anthropic/textModel.js'
 import { createOpenAIProvider } from '../models/openai/openai.js'
+import {
+  getDefaultOpenAITextModel,
+  getOpenAITextModelParameters,
+} from '../models/openai/textModel.js'
 import { resolveProviderConfig } from '../providers/resolveProviderConfig.js'
 
 export const systemGenerate = async (
@@ -20,10 +24,13 @@ export const systemGenerate = async (
   }
 
   let model = null
+  let openAIOptions: ReturnType<typeof getOpenAITextModelParameters> | undefined
   const resolvedProviders = resolveProviderConfig(providers)
 
   if (resolvedProviders.openai.apiKey) {
-    model = createOpenAIProvider(resolvedProviders.openai)(PLUGIN_DEFAULT_OPENAI_MODEL)
+    const modelId = getDefaultOpenAITextModel(resolvedProviders.openai.baseURL)
+    model = createOpenAIProvider(resolvedProviders.openai)(modelId)
+    openAIOptions = getOpenAITextModelParameters(modelId, resolvedProviders.openai.baseURL)
   } else if (resolvedProviders.anthropic.apiKey || resolvedProviders.anthropic.authToken) {
     model = createAnthropic({
       apiKey: resolvedProviders.anthropic.apiKey,
@@ -43,6 +50,7 @@ export const systemGenerate = async (
     model,
     prompt,
     system,
+    ...(openAIOptions ? { providerOptions: { openai: openAIOptions } } : {}),
   })
 
   return text

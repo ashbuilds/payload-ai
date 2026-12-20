@@ -88,7 +88,8 @@ export const ModelField = ({ fallbackOptions, field, path, provider, readOnly }:
   const selectedModel = models.find((model) => model.id === value)
 
   if (value && !selectedModel) {
-    options.unshift({ label: `${value} (current selection)`, value })
+    const savedOption = fallbackModels.find((model) => model.id === value)
+    options.unshift({ label: savedOption?.label ?? `${value} (current selection)`, value })
   }
 
   const modelMetadata = result?.models.find((model) => model.id === value)

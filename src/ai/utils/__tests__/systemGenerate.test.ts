@@ -23,6 +23,32 @@ it.each([
   )
 })
 
+it.each([undefined, 'https://api.openai.com/v1'])(
+  'uses Luna for native OpenAI seeding (%s)',
+  async (baseURL) => {
+    await systemGenerate({ prompt: 'test', system: 'test' }, undefined, {
+      openai: { apiKey: 'test', baseURL },
+    })
+    expect(generateText).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model: expect.objectContaining({ modelId: 'gpt-6-luna' }),
+        providerOptions: { openai: { forceReasoning: true, reasoningEffort: 'none' } },
+      }),
+    )
+  },
+)
+
+it('preserves custom OpenAI gateway seeding without reasoning parameters', async () => {
+  await systemGenerate({ prompt: 'test', system: 'test' }, undefined, {
+    openai: { apiKey: 'test', baseURL: 'https://gateway.example/v1' },
+  })
+  expect(generateText).toHaveBeenCalledWith({
+    model: expect.objectContaining({ modelId: 'gpt-4o-mini' }),
+    prompt: 'test',
+    system: 'test',
+  })
+})
+
 it('retains the explicit generateText override', async () => {
   const override = vi.fn().mockResolvedValue('custom')
   expect(await systemGenerate({ prompt: 'p', system: 's' }, override)).toBe('custom')
