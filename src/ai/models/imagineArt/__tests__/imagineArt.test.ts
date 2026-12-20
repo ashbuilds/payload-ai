@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { createImagineArtConfig } from '../index.js'
+import { downloadImage } from '../downloadImage.js'
 import { generateImage } from '../generateImage.js'
+import { createImagineArtConfig } from '../index.js'
+
+vi.mock('../downloadImage.js', () => ({ downloadImage: vi.fn() }))
 
 const providerConfig = {
   apiKey: 'imagineart-key',
@@ -17,6 +20,7 @@ const jsonResponse = (body: unknown, status = 200) =>
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.resetAllMocks()
 })
 
 describe('ImagineArt image generation', () => {
@@ -39,9 +43,10 @@ describe('ImagineArt image generation', () => {
           status: 'success',
         }),
       )
-      .mockResolvedValueOnce(
-        new Response(Buffer.from('png-bytes'), { headers: { 'Content-Type': 'image/png' } }),
-      )
+    vi.mocked(downloadImage).mockResolvedValue({
+      buffer: Buffer.from('png-bytes'),
+      outputMimeType: 'image/png',
+    })
     vi.stubGlobal('fetch', fetchMock)
 
     const result = await generateImage('A lighthouse at dawn', {
@@ -63,25 +68,29 @@ describe('ImagineArt image generation', () => {
       model: 'imagineart-2.0',
     })
     expect(fetchMock.mock.calls[1][0]).toBe('https://api.imagine.art/v1/generations/gen_123/status')
-    expect(fetchMock.mock.calls[3][0]).toBe('https://cdn.example/signed.png')
+    expect(downloadImage).toHaveBeenCalledWith(
+      'https://cdn.example/signed.png',
+      expect.any(AbortSignal),
+    )
+    expect(submitInit.redirect).toBe('error')
+    expect(submitInit.signal).toBeInstanceOf(AbortSignal)
   })
 
   it('labels the upload with the downloaded image metadata', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(
-        jsonResponse({
-          data: {
-            id: 'gen_456',
-            images: [{ url: 'https://cdn.example/signed.jpg' }],
-            status: 'completed',
-          },
-          status: 'success',
-        }),
-      )
-      .mockResolvedValueOnce(
-        new Response(Buffer.from('jpeg-bytes'), { headers: { 'Content-Type': 'image/jpeg' } }),
-      )
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      jsonResponse({
+        data: {
+          id: 'gen_456',
+          images: [{ url: 'https://cdn.example/signed.jpg' }],
+          status: 'completed',
+        },
+        status: 'success',
+      }),
+    )
+    vi.mocked(downloadImage).mockResolvedValue({
+      buffer: Buffer.from('jpeg-bytes'),
+      outputMimeType: 'image/jpeg',
+    })
     vi.stubGlobal('fetch', fetchMock)
 
     const config = createImagineArtConfig(providerConfig)
@@ -106,7 +115,7 @@ describe('ImagineArt image generation', () => {
       )
       .mockResolvedValueOnce(
         jsonResponse({
-          data: { error: 'upstream model error', id: 'gen_789', status: 'failed' },
+          data: { id: 'gen_789', error: 'upstream model error', status: 'failed' },
           status: 'success',
         }),
       )
@@ -115,6 +124,75 @@ describe('ImagineArt image generation', () => {
     await expect(
       generateImage('A test prompt', { pollIntervalMs: 0, providerConfig }),
     ).rejects.toThrow('ImagineArt image generation failed: upstream model error')
+  })
+
+  it('waits and retries an idempotent status check on a 429', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ data: { id: 'gen_rate', status: 'pending' } }, 202))
+      .mockResolvedValueOnce(new Response(null, { headers: { 'Retry-After': '0' }, status: 429 }))
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            id: 'gen_rate',
+            images: [{ url: 'https://cdn.example/image.png' }],
+            status: 'completed',
+          },
+        }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+    vi.mocked(downloadImage).mockResolvedValue({
+      buffer: Buffer.from('image'),
+      outputMimeType: 'image/png',
+    })
+    await generateImage('A prompt', { pollIntervalMs: 0, providerConfig })
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(fetchMock.mock.calls[1][0]).toBe(fetchMock.mock.calls[2][0])
+    expect(downloadImage).toHaveBeenCalledTimes(1)
+  })
+
+  it('stops when Retry-After exceeds the generation deadline', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ data: { id: 'gen_rate', status: 'pending' } }, 202))
+      .mockResolvedValueOnce(new Response(null, { headers: { 'Retry-After': '60' }, status: 429 }))
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(
+      generateImage('A prompt', { pollIntervalMs: 0, pollTimeoutMs: 500, providerConfig }),
+    ).rejects.toThrow('timed out')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(downloadImage).not.toHaveBeenCalled()
+  })
+
+  it('aborts a stalled status request at the generation deadline', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ data: { id: 'gen_timeout', status: 'pending' } }, 202))
+      .mockImplementationOnce(
+        (_url, options: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            options.signal?.addEventListener(
+              'abort',
+              () => reject(new Error('Status request aborted')),
+              {
+                once: true,
+              },
+            )
+          }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(
+      generateImage('A prompt', { pollIntervalMs: 0, pollTimeoutMs: 100, providerConfig }),
+    ).rejects.toThrow('timed out')
+    expect(downloadImage).not.toHaveBeenCalled()
+  })
+
+  it('does not retry a rate-limited paid submission', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ message: 'rate limited' }, 429))
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(generateImage('A prompt', { providerConfig })).rejects.toThrow('429')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(downloadImage).not.toHaveBeenCalled()
   })
 
   it('surfaces API errors on submit', async () => {
@@ -140,7 +218,7 @@ describe('ImagineArt image generation', () => {
     ).rejects.toThrow('Unsupported ImagineArt aspect ratio: 21:9')
     await expect(
       generateImage('A test prompt', {
-        images: [{ data: new Blob(['x']), name: 'x.png', size: 1, type: 'image/png', url: '' }],
+        images: [{ name: 'x.png', type: 'image/png', data: new Blob(['x']), size: 1, url: '' }],
         providerConfig,
       }),
     ).rejects.toThrow('does not support reference images')
