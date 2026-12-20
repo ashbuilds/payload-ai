@@ -1,10 +1,10 @@
 import { createRequire } from 'node:module'
+import { deepMerge as merge } from 'payload/shared'
 import { describe, expect, it } from 'vitest'
 
-// Exercise the exact transitive dependency loaded by Payload, including the pnpm patch.
+// Guard against reintroducing the removed dependency and exercise Payload’s replacement.
 const require = createRequire(import.meta.url)
 const payloadRequire = createRequire(require.resolve('payload'))
-const merge = payloadRequire('deepmerge')
 const malicious = () => JSON.parse('{"__proto__":{"isAdmin":true},"safe":"kept"}')
 
 const expectSafe = (result: Record<string, unknown>) => {
@@ -14,7 +14,11 @@ const expectSafe = (result: Record<string, unknown>) => {
   expect(result.safe).toBe('kept')
 }
 
-describe('deepmerge prototype poisoning regression (GHSA-gcqx-w48m-w2h4)', () => {
+describe('Payload deep merge security regression (GHSA-gcqx-w48m-w2h4)', () => {
+  it('does not load the former deepmerge dependency', () => {
+    expect(() => payloadRequire.resolve('deepmerge')).toThrow()
+  })
+
   it('rejects source prototype keys with a null-prototype target', () => {
     expectSafe(merge(Object.create(null), malicious()))
   })
@@ -46,7 +50,7 @@ describe('deepmerge prototype poisoning regression (GHSA-gcqx-w48m-w2h4)', () =>
       [symbol]: { a: 1, b: 2 },
     })
     expect(
-      merge(target, source, { arrayMerge: (_target: unknown, value: unknown) => value }).fields,
+      merge(target, source, { arrayMerge: (_target, value) => value }).fields,
     ).toEqual(['body'])
     expect(
       merge(target, source, {
