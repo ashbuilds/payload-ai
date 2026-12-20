@@ -1,5 +1,7 @@
 import type { resolveProviderConfig } from './resolveProviderConfig.js'
 
+import { OPENAI_TEXT_MODEL_REPLACEMENTS } from '../models/openai/textModel.js'
+
 export type InventoryModel = {
   id: string
   label: string
@@ -82,7 +84,11 @@ export const createModelInventory = (providers: ReturnType<typeof resolveProvide
         if (typeof item.id !== 'string' || item.id.length > 256) {
           continue
         }
-        if (provider === 'openai' && !isTextCandidate(item.id)) {
+        if (
+          provider === 'openai' &&
+          (!isTextCandidate(item.id) ||
+            (official && Object.hasOwn(OPENAI_TEXT_MODEL_REPLACEMENTS, item.id)))
+        ) {
           continue
         }
         if (

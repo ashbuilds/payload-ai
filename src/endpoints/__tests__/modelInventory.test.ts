@@ -21,18 +21,24 @@ describe('authenticated model inventory endpoint', () => {
   })
 
   it('filters non-text OpenAI candidates, caches, and never returns credentials', async () => {
-    const fetch = vi
-      .fn()
-      .mockResolvedValue(
-        Response.json({
-          data: [{ id: 'gpt-new' }, { id: 'gpt-image-2' }, { id: 'whisper-1' }, { id: 'o3' }],
-        }),
-      )
+    const fetch = vi.fn().mockResolvedValue(
+      Response.json({
+        data: [
+          { id: 'gpt-new' },
+          { id: 'gpt-image-2' },
+          { id: 'whisper-1' },
+          { id: 'o3' },
+          { id: 'gpt-4o-mini' },
+          { id: 'gpt-4.1-2025-04-14' },
+          { id: 'gpt-6-luna' },
+        ],
+      }),
+    )
     vi.stubGlobal('fetch', fetch)
     const endpoint = modelInventoryEndpoint(config)
     const response = await endpoint.handler(req())
     const body = await response.json()
-    expect(body.models.map((m: { id: string }) => m.id)).toEqual(['gpt-new', 'o3'])
+    expect(body.models.map((m: { id: string }) => m.id)).toEqual(['gpt-6-luna', 'gpt-new', 'o3'])
     expect(JSON.stringify(body)).not.toContain('secret')
     expect(fetch.mock.calls[0][1].headers.get('Authorization')).toBe('Bearer secret')
     expect(fetch.mock.calls[0][1].redirect).toBe('error')
@@ -41,7 +47,9 @@ describe('authenticated model inventory endpoint', () => {
   })
 
   it('keeps custom gateways opt-in and accepts custom authentication when opted in', async () => {
-    const fetch = vi.fn().mockResolvedValue(Response.json({ data: [{ id: 'gpt-gateway' }] }))
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(Response.json({ data: [{ id: 'gpt-gateway' }, { id: 'gpt-4o-mini' }] }))
     vi.stubGlobal('fetch', fetch)
     const providers = {
       openai: {
@@ -54,10 +62,13 @@ describe('authenticated model inventory endpoint', () => {
         .source,
     ).toBe('fallback')
     expect(fetch).not.toHaveBeenCalled()
-    await modelInventoryEndpoint({
+    const response = await modelInventoryEndpoint({
       collections: {},
       providers: { openai: { ...providers.openai, modelDiscovery: true } },
     }).handler(req())
+    expect((await response.json()).models.map((model: { id: string }) => model.id)).toContain(
+      'gpt-4o-mini',
+    )
     expect(fetch.mock.calls[0][1].headers.get('Authorization')).toBe('Bearer custom')
   })
 
