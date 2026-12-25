@@ -14,6 +14,7 @@ const providerEnvKeys = [
   'ELEVENLABS_API_KEY',
   'GOOGLE_GENERATIVE_AI_API_KEY',
   'IMAGINE_API_KEY',
+  'MARTLLM_API_KEY',
   'MINIMAX_API_KEY',
   'OPENAI_API_KEY',
   'OPENAI_BASE_URL',
@@ -78,6 +79,7 @@ describe('resolveProviderConfig', () => {
       elevenLabs: { apiKey: 'elevenlabs-key' },
       google: { apiKey: 'google-key' },
       imagineArt: { apiKey: 'imagineart-key' },
+      martllm: { apiKey: 'martllm-key' },
       minimax: { apiKey: 'minimax-key' },
       openai: { apiKey: 'openai-key' },
     })
@@ -86,6 +88,7 @@ describe('resolveProviderConfig', () => {
     expect(models.some((model) => model.id === 'ANTH-C-text')).toBe(true)
     expect(models.some((model) => model.id === 'GEMINI-text')).toBe(true)
     expect(models.some((model) => model.id === 'imagineart-image')).toBe(true)
+    expect(models.some((model) => model.id === 'martllm-image')).toBe(true)
     expect(models.some((model) => model.id === '11Labs-m-v2')).toBe(true)
     expect(models.some((model) => model.id === 'MINIMAX-text')).toBe(true)
   })

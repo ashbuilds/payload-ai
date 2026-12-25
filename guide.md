@@ -109,7 +109,7 @@ The Voice Over Field transforms your content into audio, powered by OpenAI or El
 
 ## **5. Add custom model**
 
-The Payload Ai plugin supports model from openai, anthropic, google, minimax, elevenlabs and imagineart (image generation) but you can add your own custom model.
+The Payload Ai plugin supports model from openai, anthropic, google, minimax, elevenlabs, imagineart and martllm (image generation) but you can add your own custom model.
 
 ### **Setup Instructions**
 
