@@ -3,6 +3,7 @@ import * as process from 'node:process'
 import type { PluginConfigProviders } from '../../types.js'
 
 const DEFAULT_IMAGINEART_BASE_URL = 'https://api.imagine.art/v1'
+const DEFAULT_MARTLLM_BASE_URL = 'https://api.martllm.com/v1'
 const DEFAULT_MINIMAX_BASE_URL = 'https://api.minimax.io/v1'
 const DEFAULT_OPENAI_BASE_URL = 'https://api.openai.com/v1'
 
@@ -14,6 +15,7 @@ export const resolveProviderConfig = (providers: PluginConfigProviders = {}) => 
   const google = providers.google ?? {}
   const imagineArt = providers.imagineArt ?? {}
   const elevenLabs = providers.elevenLabs ?? {}
+  const martllm = providers.martllm ?? {}
   const minimax = providers.minimax ?? {}
 
   return {
@@ -36,6 +38,12 @@ export const resolveProviderConfig = (providers: PluginConfigProviders = {}) => 
       apiKey: imagineArt.apiKey ?? process.env.IMAGINE_API_KEY,
       baseURL: imagineArt.baseURL ?? DEFAULT_IMAGINEART_BASE_URL,
       headers: imagineArt.headers,
+    },
+    martllm: {
+      apiKey: martllm.apiKey ?? process.env.MARTLLM_API_KEY,
+      baseURL: martllm.baseURL ?? DEFAULT_MARTLLM_BASE_URL,
+      headers: martllm.headers,
+      maxCost: martllm.maxCost,
     },
     minimax: {
       apiKey: minimax.apiKey ?? process.env.MINIMAX_API_KEY,

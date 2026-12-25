@@ -98,6 +98,14 @@ export interface ImagineArtProviderConfig {
   headers?: ProviderHeaders
 }
 
+export interface MartLLMProviderConfig {
+  apiKey?: string
+  baseURL?: string
+  headers?: ProviderHeaders
+  /** Highest price in USD one picture may cost; MartLLM refuses a request that could cost more, before any charge. */
+  maxCost?: number
+}
+
 export interface MiniMaxProviderConfig {
   apiKey?: string
   baseURL?: string
@@ -120,6 +128,7 @@ export interface PluginConfigProviders {
   elevenLabs?: ElevenLabsProviderConfig
   google?: GoogleProviderConfig
   imagineArt?: ImagineArtProviderConfig
+  martllm?: MartLLMProviderConfig
   minimax?: MiniMaxProviderConfig
   openai?: OpenAIProviderConfig
 }

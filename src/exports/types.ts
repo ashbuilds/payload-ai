@@ -9,6 +9,7 @@ export type {
   GenerationModel,
   GoogleProviderConfig,
   ImagineArtProviderConfig,
+  MartLLMProviderConfig,
   MiniMaxProviderConfig,
   OpenAIProviderConfig,
   PluginConfig,

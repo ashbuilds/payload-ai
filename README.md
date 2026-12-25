@@ -60,7 +60,7 @@ This plugin is actively evolving. We're constantly shipping improvements and new
 ### 🎨 Upload Fields
 
 - 🎙️ **Voice Generation** - Powered by ElevenLabs & OpenAI
-- 🖼️ **Image Generation** - Powered by OpenAI GPT Image, Google Imagen & ImagineArt
+- 🖼️ **Image Generation** - Powered by OpenAI GPT Image, Google Imagen, ImagineArt & MartLLM
 
 ### 🔧 Power User Features
 
@@ -160,6 +160,7 @@ OPENAI_API_KEY=your-openai-api-key           # DALL-E (uses same key as above)
 # OPENAI_ORG_ID=your-org-id                  # Required only for GPT-Image-1 model
 GOOGLE_GENERATIVE_AI_API_KEY=your-google-key # Imagen (uses same key as above)
 IMAGINE_API_KEY=your-imagineart-api-key
+MARTLLM_API_KEY=your-martllm-api-key     # Nano Banana 2, Seedream 4.5, Flux 2 Pro, Z-Image Turbo
 
 # Audio/Voice Generation - Choose your provider(s)
 ELEVENLABS_API_KEY=your-elevenlabs-api-key   # ElevenLabs voices
@@ -190,9 +191,11 @@ payloadAiPlugin({
 })
 ```
 
-Supported provider keys: `openai`, `anthropic`, `google`, `elevenLabs`, `minimax`, and `imagineArt`. ImagineArt covers image generation on upload fields (`imagineart-2.0` by default, plus `imagineart-1.5-pro` and `imagineart-1.5`); set `IMAGINE_API_KEY` or pass `providers: { imagineArt: { apiKey } }`.
+Supported provider keys: `openai`, `anthropic`, `google`, `elevenLabs`, `minimax`, `imagineArt`, and `martllm`. ImagineArt covers image generation on upload fields (`imagineart-2.0` by default, plus `imagineart-1.5-pro` and `imagineart-1.5`); set `IMAGINE_API_KEY` or pass `providers: { imagineArt: { apiKey } }`.
 
 ImagineArt supports text-to-image generation only. Select another provider for reference-image editing. Output URLs are downloaded server-side over public HTTPS with a 20 MiB limit for PNG, JPEG or WebP files. A generation can take up to ten minutes; configure your deployment’s upload request timeout accordingly. If you enable ImagineArt in a SQL-backed Payload application, generate and review the usual schema migration for the new instruction settings.
+
+MartLLM covers image generation on upload fields through one key for several image models: Nano Banana 2 (`google/nano-banana-2`, the default), Seedream 4.5, Flux 2 Pro and Z-Image Turbo. Set `MARTLLM_API_KEY` ([get a key](https://martllm.com/signup?ref=agent:payload-ai&next=/dashboard/keys)) or pass `providers: { martllm: { apiKey } }`. Sample images on an instruction are sent as reference images (up to 8, PNG, JPEG or WebP, 7 MB in total), so it can edit as well as generate; Z-Image Turbo is words-only. The picture comes back in the same reply, so there is no polling. Optional `maxCost` (USD) caps what one picture may cost: MartLLM refuses a request that could cost more before anything is charged. A failed request is not billed. If you enable MartLLM in a SQL-backed Payload application, generate and review the usual schema migration for the new instruction settings.
 
 **Important:** Restart your server after updating `.env` or plugin settings!
 
