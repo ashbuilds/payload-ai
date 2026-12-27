@@ -60,7 +60,7 @@ This plugin is actively evolving. We're constantly shipping improvements and new
 ### 🎨 Upload Fields
 
 - 🎙️ **Voice Generation** - Powered by ElevenLabs & OpenAI
-- 🖼️ **Image Generation** - Powered by OpenAI GPT Image, Google Imagen & ImagineArt
+- 🖼️ **Image Generation** - Powered by OpenAI GPT Image, Google Imagen, ImagineArt & GenMagic
 
 ### 🔧 Power User Features
 
@@ -160,6 +160,7 @@ OPENAI_API_KEY=your-openai-api-key           # DALL-E (uses same key as above)
 # OPENAI_ORG_ID=your-org-id                  # Required only for GPT-Image-1 model
 GOOGLE_GENERATIVE_AI_API_KEY=your-google-key # Imagen (uses same key as above)
 IMAGINE_API_KEY=your-imagineart-api-key
+GENMAGIC_API_KEY=your-genmagic-api-key       # GenMagic (Nano Banana 3, FLUX 3, GPT Image, Seedream, Recraft)
 
 # Audio/Voice Generation - Choose your provider(s)
 ELEVENLABS_API_KEY=your-elevenlabs-api-key   # ElevenLabs voices
@@ -190,7 +191,7 @@ payloadAiPlugin({
 })
 ```
 
-Supported provider keys: `openai`, `anthropic`, `google`, `elevenLabs`, `minimax`, and `imagineArt`. ImagineArt covers image generation on upload fields (`imagineart-2.0` by default, plus `imagineart-1.5-pro` and `imagineart-1.5`); set `IMAGINE_API_KEY` or pass `providers: { imagineArt: { apiKey } }`.
+Supported provider keys: `openai`, `anthropic`, `google`, `elevenLabs`, `minimax`, `imagineArt`, and `genmagic`. ImagineArt covers image generation on upload fields (`imagineart-2.0` by default, plus `imagineart-1.5-pro` and `imagineart-1.5`); set `IMAGINE_API_KEY` or pass `providers: { imagineArt: { apiKey } }`. GenMagic adds multi-model text-to-image and reference-image editing on upload fields (`google/gemini-nano-banana-3` by default, plus FLUX 3.1, GPT Image 2.6, Seedream 5.5, and Recraft v4.1) through one key; set `GENMAGIC_API_KEY` or pass `providers: { genmagic: { apiKey } }`.
 
 ImagineArt supports text-to-image generation only. Select another provider for reference-image editing. Output URLs are downloaded server-side over public HTTPS with a 20 MiB limit for PNG, JPEG or WebP files. A generation can take up to ten minutes; configure your deployment’s upload request timeout accordingly. If you enable ImagineArt in a SQL-backed Payload application, generate and review the usual schema migration for the new instruction settings.
 

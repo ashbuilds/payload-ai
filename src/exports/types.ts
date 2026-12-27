@@ -7,6 +7,7 @@ export type {
   ElevenLabsProviderConfig,
   GenerationConfig,
   GenerationModel,
+  GenMagicProviderConfig,
   GoogleProviderConfig,
   ImagineArtProviderConfig,
   MiniMaxProviderConfig,

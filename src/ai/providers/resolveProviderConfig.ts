@@ -2,6 +2,7 @@ import * as process from 'node:process'
 
 import type { PluginConfigProviders } from '../../types.js'
 
+const DEFAULT_GENMAGIC_BASE_URL = 'https://genmagic.co/api/v1'
 const DEFAULT_IMAGINEART_BASE_URL = 'https://api.imagine.art/v1'
 const DEFAULT_MINIMAX_BASE_URL = 'https://api.minimax.io/v1'
 const DEFAULT_OPENAI_BASE_URL = 'https://api.openai.com/v1'
@@ -14,6 +15,7 @@ export const resolveProviderConfig = (providers: PluginConfigProviders = {}) => 
   const google = providers.google ?? {}
   const imagineArt = providers.imagineArt ?? {}
   const elevenLabs = providers.elevenLabs ?? {}
+  const genmagic = providers.genmagic ?? {}
   const minimax = providers.minimax ?? {}
 
   return {
@@ -26,6 +28,11 @@ export const resolveProviderConfig = (providers: PluginConfigProviders = {}) => 
     },
     elevenLabs: {
       apiKey: elevenLabs.apiKey ?? process.env.ELEVENLABS_API_KEY,
+    },
+    genmagic: {
+      apiKey: genmagic.apiKey ?? process.env.GENMAGIC_API_KEY,
+      baseURL: genmagic.baseURL ?? process.env.GENMAGIC_BASE_URL ?? DEFAULT_GENMAGIC_BASE_URL,
+      headers: genmagic.headers,
     },
     google: {
       apiKey: google.apiKey ?? process.env.GOOGLE_GENERATIVE_AI_API_KEY,
