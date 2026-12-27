@@ -86,6 +86,12 @@ export interface ElevenLabsProviderConfig {
   apiKey?: string
 }
 
+export interface GenMagicProviderConfig {
+  apiKey?: string
+  baseURL?: string
+  headers?: ProviderHeaders
+}
+
 export interface GoogleProviderConfig {
   apiKey?: string
   baseURL?: string
@@ -118,6 +124,7 @@ export interface OpenAIProviderConfig {
 export interface PluginConfigProviders {
   anthropic?: AnthropicProviderConfig
   elevenLabs?: ElevenLabsProviderConfig
+  genmagic?: GenMagicProviderConfig
   google?: GoogleProviderConfig
   imagineArt?: ImagineArtProviderConfig
   minimax?: MiniMaxProviderConfig
